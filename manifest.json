@@ -1,0 +1,9 @@
+{
+  "id": "yaml-manager",
+  "name": "Yaml Manager",
+  "version": "1.0.0",
+  "minAppVersion": "1.4.0",
+  "description": "Gère les clés YAML du coffre : liste, ajout, suppression.",
+  "author": "Toi",
+  "isDesktopOnly": false
+}
