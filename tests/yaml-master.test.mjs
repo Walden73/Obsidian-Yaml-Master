@@ -250,4 +250,32 @@ describe("YAML Master - logique métier", () => {
     await plugin.toggleColorFilter("bleu", false);
     assert.deepEqual(Array.from(plugin.getColorFilters()), []);
   });
+
+  it("deleteKey supprime la clé YAML sans jamais toucher au corps de la note", async () => {
+    const body = "Ceci est un texte.\nstatut: ligne dans le corps à conserver";
+    const { plugin, files, Notice } = makePlugin({
+      "a.md": { frontmatter: { statut: "brouillon", auteur: "Walden" }, body },
+      "b.md": { frontmatter: { auteur: "Autre" }, body },
+    });
+
+    await plugin.deleteKey("statut");
+    assert.equal(files.get("a.md").frontmatter.statut, undefined);
+    assert.equal(files.get("a.md").frontmatter.auteur, "Walden");
+    assert.equal(files.get("a.md").body, body);
+    assert.equal(files.get("b.md").frontmatter.auteur, "Autre");
+    assert.equal(Notice.messages.length, 1);
+  });
+
+  it("deleteValue ne supprime que la valeur correspondante sans toucher au corps", async () => {
+    const body = "statut: brouillon";
+    const { plugin, files } = makePlugin({
+      "a.md": { frontmatter: { statut: "brouillon" }, body },
+      "b.md": { frontmatter: { statut: "publié" }, body },
+    });
+
+    await plugin.deleteValue("statut", "brouillon");
+    assert.equal(files.get("a.md").frontmatter.statut, undefined);
+    assert.equal(files.get("a.md").body, body);
+    assert.equal(files.get("b.md").frontmatter.statut, "publié");
+  });
 });

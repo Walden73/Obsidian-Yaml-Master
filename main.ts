@@ -151,7 +151,7 @@ class YamlMasterView extends ItemView {
 
     const deleteItem = document.createElement("div");
     deleteItem.className = "yaml-context-item yaml-context-danger";
-    deleteItem.textContent = "️ Supprimer cette valeur";
+    deleteItem.textContent = "🗑️ Supprimer cette valeur";
     deleteItem.addEventListener("click", async () => {
       menu.remove();
       if (confirm(`Supprimer la valeur "${fullValue}" de la clé "${key}" dans tous les fichiers ?`)) {
@@ -186,7 +186,7 @@ class YamlMasterView extends ItemView {
     const addBtn = actions.createEl("button", { text: "+ Ajouter une clé", cls: "mod-cta" });
     addBtn.addEventListener("click", () => { new AddKeyModal(this.app, this.plugin, () => this.render()).open(); });
 
-    const switchBtn = actions.createEl("button", { text: this.splitMode ? " Listes entières" : "💊 Valeurs séparées", cls: "yaml-master-switch" });
+    const switchBtn = actions.createEl("button", { text: this.splitMode ? "📋 Listes entières" : "💊 Valeurs séparées", cls: "yaml-master-switch" });
     switchBtn.addEventListener("click", () => { this.splitMode = !this.splitMode; this.render(); });
 
     const refreshBtn = actions.createEl("button", { text: "↻ Rafraîchir" });
@@ -340,7 +340,7 @@ class YamlMasterView extends ItemView {
               });
               chip.addEventListener("contextmenu", (e) => {
                 e.preventDefault(); e.stopPropagation();
-                this.showValueContextMenu(e, info.key, data.fullValues[0], splitVal, keys);
+                this.showValueContextMenu(e, info.key, data.fullValues[0] ?? splitVal, splitVal, keys);
               });
             }
           } else {
@@ -590,19 +590,15 @@ export default class YamlMasterPlugin extends Plugin {
         const cache = this.app.metadataCache.getFileCache(file);
         const fm = cache?.frontmatter;
         if (!fm || fm[key] === undefined) continue;
-        const content = await this.app.vault.read(file);
-        const lines = content.split('\n');
-        const keyPattern = new RegExp(`^${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*:`, 'i');
-        const newLines = lines.filter(line => !keyPattern.test(line.trim()));
-        if (newLines.length !== lines.length) {
-          await this.app.vault.modify(file, newLines.join('\n'));
-          modifiedCount++;
-        }
+        await this.app.fileManager.processFrontMatter(file, (frontmatter) => {
+          if (frontmatter[key] !== undefined) {
+            delete frontmatter[key];
+            modifiedCount++;
+          }
+        });
       } catch (e) { console.warn(`Erreur sur ${file.path}:`, e); }
     }
     if (modifiedCount > 0) {
-      await new Promise(resolve => setTimeout(resolve, 500));
-      this.app.metadataCache.trigger('changed');
       new Notice(`${modifiedCount} fichier(s) modifié(s), clé "${key}" supprimée`);
     }
   }
@@ -615,21 +611,16 @@ export default class YamlMasterPlugin extends Plugin {
         const cache = this.app.metadataCache.getFileCache(file);
         const fm = cache?.frontmatter;
         if (!fm || fm[key] === undefined) continue;
-        const currentVal = this.stringify(fm[key]);
-        if (currentVal !== value) continue;
-        const content = await this.app.vault.read(file);
-        const lines = content.split('\n');
-        const keyPattern = new RegExp(`^${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*:`, 'i');
-        const newLines = lines.filter(line => !keyPattern.test(line.trim()));
-        if (newLines.length !== lines.length) {
-          await this.app.vault.modify(file, newLines.join('\n'));
-          modifiedCount++;
-        }
+        if (this.stringify(fm[key]) !== value) continue;
+        await this.app.fileManager.processFrontMatter(file, (frontmatter) => {
+          if (frontmatter[key] !== undefined && this.stringify(frontmatter[key]) === value) {
+            delete frontmatter[key];
+            modifiedCount++;
+          }
+        });
       } catch (e) { console.warn(`Erreur sur ${file.path}:`, e); }
     }
     if (modifiedCount > 0) {
-      await new Promise(resolve => setTimeout(resolve, 500));
-      this.app.metadataCache.trigger('changed');
       new Notice(`${modifiedCount} fichier(s) modifié(s), valeur supprimée`);
     }
   }
