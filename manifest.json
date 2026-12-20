@@ -1,9 +1,10 @@
 {
-  "id": "yaml-manager",
-  "name": "Yaml Manager",
+  "id": "yaml-master",
+  "name": "YAML Master",
   "version": "1.0.0",
   "minAppVersion": "1.4.0",
   "description": "Gère les clés YAML du coffre : liste, ajout, suppression.",
-  "author": "Toi",
+  "author": "FluXart Studio",
+  "authorUrl": "https://fluxart.fr/",
   "isDesktopOnly": false
 }

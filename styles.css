@@ -1,4 +1,4 @@
-.yaml-manager-root {
+.yaml-master-root {
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -10,7 +10,7 @@
   position: relative;
 }
 
-.yaml-manager-sticky-header {
+.yaml-master-sticky-header {
   position: sticky;
   top: 0;
   z-index: 101;
@@ -21,13 +21,13 @@
   margin: -16px -16px 0 -16px;
 }
 
-.yaml-manager-actions {
+.yaml-master-actions {
   display: flex;
   gap: 8px;
   margin-bottom: 8px;
 }
 
-.yaml-manager-actions button {
+.yaml-master-actions button {
   flex: 1;
   padding: 8px 16px;
   border-radius: 6px;
@@ -40,23 +40,23 @@
   transition: all 0.2s;
 }
 
-.yaml-manager-actions button.mod-cta {
+.yaml-master-actions button.mod-cta {
   background: var(--interactive-accent);
   color: var(--text-on-accent);
   border-color: var(--interactive-accent);
 }
 
-.yaml-manager-actions button:hover {
+.yaml-master-actions button:hover {
   background: var(--background-modifier-hover);
   transform: translateY(-1px);
 }
 
-.yaml-manager-switch {
+.yaml-master-switch {
   background: var(--background-primary);
   border: 1px solid var(--background-modifier-border);
 }
 
-.yaml-manager-search {
+.yaml-master-search {
   width: 100%;
   padding: 10px 14px;
   border-radius: 6px;
@@ -67,23 +67,23 @@
   box-sizing: border-box;
 }
 
-.yaml-manager-search:focus {
+.yaml-master-search:focus {
   border-color: var(--interactive-accent);
   outline: none;
   box-shadow: 0 0 0 2px var(--interactive-accent-hover);
 }
 
-.yaml-manager-filters {
+.yaml-master-filters {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.yaml-manager-search-wrap {
+.yaml-master-search-wrap {
   position: relative;
 }
 
-.yaml-manager-search-clear {
+.yaml-master-search-clear {
   display: none;
   position: absolute;
   top: 50%;
@@ -104,17 +104,17 @@
   transition: all 0.15s;
 }
 
-.yaml-manager-search-clear.is-visible {
+.yaml-master-search-clear.is-visible {
   display: flex;
 }
 
-.yaml-manager-search-clear:hover {
+.yaml-master-search-clear:hover {
   background: var(--background-modifier-error-hover);
   color: var(--text-error);
 }
 
 /* Panneau de résultats en direct : 10 lignes visibles, scroll au-delà */
-.yaml-manager-live-results {
+.yaml-master-live-results {
   margin-top: 10px;
   max-height: 222px;
   overflow-y: auto;
@@ -124,11 +124,11 @@
   background: var(--background-primary);
 }
 
-.yaml-manager-live-results.is-hidden {
+.yaml-master-live-results.is-hidden {
   display: none;
 }
 
-.yaml-manager-live-row {
+.yaml-master-live-row {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -140,44 +140,44 @@
   white-space: nowrap;
 }
 
-.yaml-manager-live-row:last-child {
+.yaml-master-live-row:last-child {
   border-bottom: none;
 }
 
-.yaml-manager-live-row:hover {
+.yaml-master-live-row:hover {
   background: var(--background-modifier-hover);
   cursor: pointer;
 }
 
-.yaml-manager-live-key,
-.yaml-manager-live-value {
+.yaml-master-live-key,
+.yaml-master-live-value {
   flex: 1;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.yaml-manager-live-key {
+.yaml-master-live-key {
   font-family: var(--font-monospace);
   color: var(--text-accent);
 }
 
-.yaml-manager-live-value {
+.yaml-master-live-value {
   color: var(--text-normal);
 }
 
-.yaml-manager-live-count {
+.yaml-master-live-count {
   color: var(--text-muted);
   font-size: 0.95em;
 }
 
-.yaml-manager-live-empty {
+.yaml-master-live-empty {
   padding: 8px 10px;
   font-size: 0.85em;
   color: var(--text-muted);
 }
 
 /* Filtres de couleur : cases à cocher colorées sans libellé */
-.yaml-manager-color-filters {
+.yaml-master-color-filters {
   display: flex;
   gap: 8px;
   margin-top: 10px;
@@ -236,13 +236,13 @@
   text-shadow: none;
 }
 
-.yaml-manager-list {
+.yaml-master-list {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.yaml-manager-item {
+.yaml-master-item {
   border: 1px solid var(--background-modifier-border);
   border-radius: 8px;
   padding: 12px;
@@ -250,11 +250,11 @@
   transition: box-shadow 0.2s;
 }
 
-.yaml-manager-item:hover {
+.yaml-master-item:hover {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
-.yaml-manager-item-header {
+.yaml-master-item-header {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -263,7 +263,7 @@
   border-bottom: 1px solid var(--background-modifier-border);
 }
 
-.yaml-manager-chevron {
+.yaml-master-chevron {
   cursor: pointer;
   user-select: none;
   margin-right: 4px;
@@ -275,11 +275,11 @@
   text-align: center;
 }
 
-.yaml-manager-chevron:hover {
+.yaml-master-chevron:hover {
   color: var(--text-normal);
 }
 
-.yaml-manager-key {
+.yaml-master-key {
   font-weight: 600;
   color: var(--text-accent);
   flex: 1;
@@ -287,13 +287,13 @@
   font-size: 0.95em;
 }
 
-.yaml-manager-indicators {
+.yaml-master-indicators {
   display: flex;
   gap: 4px;
   margin-right: 8px;
 }
 
-.yaml-manager-indicator {
+.yaml-master-indicator {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -306,7 +306,7 @@
   position: relative;
 }
 
-.yaml-manager-indicator input[type="checkbox"] {
+.yaml-master-indicator input[type="checkbox"] {
   position: absolute;
   opacity: 0;
   width: 100%;
@@ -314,23 +314,23 @@
   cursor: pointer;
 }
 
-.yaml-manager-indicator-rouge { background: rgba(220, 53, 69, 0.2); border-color: rgba(220, 53, 69, 0.4); }
-.yaml-manager-indicator-rouge.active { background: rgb(220, 53, 69); border-color: rgb(220, 53, 69); }
-.yaml-manager-indicator-rouge.active::after { content: "✓"; color: white; font-size: 12px; }
+.yaml-master-indicator-rouge { background: rgba(220, 53, 69, 0.2); border-color: rgba(220, 53, 69, 0.4); }
+.yaml-master-indicator-rouge.active { background: rgb(220, 53, 69); border-color: rgb(220, 53, 69); }
+.yaml-master-indicator-rouge.active::after { content: "✓"; color: white; font-size: 12px; }
 
-.yaml-manager-indicator-jaune { background: rgba(255, 193, 7, 0.2); border-color: rgba(255, 193, 7, 0.4); }
-.yaml-manager-indicator-jaune.active { background: rgb(255, 193, 7); border-color: rgb(255, 193, 7); }
-.yaml-manager-indicator-jaune.active::after { content: "✓"; color: #333; font-size: 12px; }
+.yaml-master-indicator-jaune { background: rgba(255, 193, 7, 0.2); border-color: rgba(255, 193, 7, 0.4); }
+.yaml-master-indicator-jaune.active { background: rgb(255, 193, 7); border-color: rgb(255, 193, 7); }
+.yaml-master-indicator-jaune.active::after { content: "✓"; color: #333; font-size: 12px; }
 
-.yaml-manager-indicator-vert { background: rgba(40, 167, 69, 0.2); border-color: rgba(40, 167, 69, 0.4); }
-.yaml-manager-indicator-vert.active { background: rgb(40, 167, 69); border-color: rgb(40, 167, 69); }
-.yaml-manager-indicator-vert.active::after { content: "✓"; color: white; font-size: 12px; }
+.yaml-master-indicator-vert { background: rgba(40, 167, 69, 0.2); border-color: rgba(40, 167, 69, 0.4); }
+.yaml-master-indicator-vert.active { background: rgb(40, 167, 69); border-color: rgb(40, 167, 69); }
+.yaml-master-indicator-vert.active::after { content: "✓"; color: white; font-size: 12px; }
 
-.yaml-manager-indicator-bleu { background: rgba(0, 123, 255, 0.2); border-color: rgba(0, 123, 255, 0.4); }
-.yaml-manager-indicator-bleu.active { background: rgb(0, 123, 255); border-color: rgb(0, 123, 255); }
-.yaml-manager-indicator-bleu.active::after { content: "✓"; color: white; font-size: 12px; }
+.yaml-master-indicator-bleu { background: rgba(0, 123, 255, 0.2); border-color: rgba(0, 123, 255, 0.4); }
+.yaml-master-indicator-bleu.active { background: rgb(0, 123, 255); border-color: rgb(0, 123, 255); }
+.yaml-master-indicator-bleu.active::after { content: "✓"; color: white; font-size: 12px; }
 
-.yaml-manager-count {
+.yaml-master-count {
   font-size: 0.85em;
   color: var(--text-muted);
   background: var(--background-primary);
@@ -339,7 +339,7 @@
   border: 1px solid var(--background-modifier-border);
 }
 
-.yaml-manager-delete {
+.yaml-master-delete {
   background: transparent;
   border: none;
   color: var(--text-muted);
@@ -351,19 +351,19 @@
   transition: all 0.2s;
 }
 
-.yaml-manager-delete:hover {
+.yaml-master-delete:hover {
   color: var(--text-error);
   background: var(--background-modifier-error-hover);
 }
 
-.yaml-manager-values {
+.yaml-master-values {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   align-items: flex-start;
 }
 
-.yaml-manager-value-chip {
+.yaml-master-value-chip {
   background: var(--background-primary);
   border: 1px solid var(--background-modifier-border);
   border-radius: 6px;
@@ -380,21 +380,21 @@
   user-select: none;
 }
 
-.yaml-manager-value-chip:hover {
+.yaml-master-value-chip:hover {
   background: var(--background-modifier-hover);
   border-color: var(--interactive-accent);
   transform: translateY(-1px);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-.yaml-manager-value-empty {
+.yaml-master-value-empty {
   background: var(--background-modifier-hover);
   color: var(--text-muted);
   font-style: italic;
   border-style: dashed;
 }
 
-.yaml-manager-value-split {
+.yaml-master-value-split {
   font-weight: 500;
 }
 
@@ -520,7 +520,7 @@
   margin-bottom: 16px;
 }
 
-.yaml-manager-empty {
+.yaml-master-empty {
   color: var(--text-muted);
   font-style: italic;
   text-align: center;

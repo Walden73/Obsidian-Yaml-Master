@@ -3,6 +3,7 @@ var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
 var __export = (target, all) => {
   for (var name in all)
     __defProp(target, name, { get: all[name], enumerable: true });
@@ -16,34 +17,37 @@ var __copyProps = (to, from, except, desc) => {
   return to;
 };
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
 
 // main.ts
 var main_exports = {};
 __export(main_exports, {
-  default: () => YamlManagerPlugin
+  default: () => YamlMasterPlugin
 });
 module.exports = __toCommonJS(main_exports);
 var import_obsidian = require("obsidian");
-var VIEW_TYPE_YAML_MANAGER = "yaml-manager-view";
-var YamlManagerView = class extends import_obsidian.ItemView {
-  plugin;
-  selectedKey = null;
-  selectedValue = null;
-  selectedFiles = [];
-  filesSection = null;
-  splitMode = false;
+var YAML_MASTER_ICON = "yaml-master-icon";
+var YAML_MASTER_ICON_SVG = '<path fill="currentColor" stroke="none" transform="scale(0.1953125)" d="M0 63.5h114.744L255.89 205.912L396.854 63.5H512l-383.215 385H14.58l184.334-185.014z"/>';
+var VIEW_TYPE_YAML_MASTER = "yaml-master-view";
+var YamlMasterView = class extends import_obsidian.ItemView {
   constructor(leaf, plugin) {
     super(leaf);
+    __publicField(this, "plugin");
+    __publicField(this, "selectedKey", null);
+    __publicField(this, "selectedValue", null);
+    __publicField(this, "selectedFiles", []);
+    __publicField(this, "filesSection", null);
+    __publicField(this, "splitMode", false);
     this.plugin = plugin;
   }
   getViewType() {
-    return VIEW_TYPE_YAML_MANAGER;
+    return VIEW_TYPE_YAML_MASTER;
   }
   getDisplayText() {
-    return "Gestionnaire YAML";
+    return "YAML Master";
   }
   getIcon() {
-    return "list";
+    return YAML_MASTER_ICON;
   }
   async onOpen() {
     await this.render();
@@ -60,6 +64,7 @@ var YamlManagerView = class extends import_obsidian.ItemView {
     this.selectedFiles = files;
     this.renderFilesSection();
   }
+  /** Ouvre la note directement si un seul fichier correspond, sinon affiche la liste des liens. */
   openOrShowFiles(key, value, files) {
     if (files.length === 1) {
       this.app.workspace.openLinkText(files[0].path, "", false);
@@ -157,14 +162,14 @@ var YamlManagerView = class extends import_obsidian.ItemView {
   async render() {
     const root = this.containerEl.children[1];
     root.empty();
-    root.addClass("yaml-manager-root");
-    const stickyHeader = root.createDiv("yaml-manager-sticky-header");
-    const actions = stickyHeader.createDiv("yaml-manager-actions");
+    root.addClass("yaml-master-root");
+    const stickyHeader = root.createDiv("yaml-master-sticky-header");
+    const actions = stickyHeader.createDiv("yaml-master-actions");
     const addBtn = actions.createEl("button", { text: "+ Ajouter une cl\xE9", cls: "mod-cta" });
     addBtn.addEventListener("click", () => {
       new AddKeyModal(this.app, this.plugin, () => this.render()).open();
     });
-    const switchBtn = actions.createEl("button", { text: this.splitMode ? " Listes enti\xE8res" : "\u{1F48A} Valeurs s\xE9par\xE9es", cls: "yaml-manager-switch" });
+    const switchBtn = actions.createEl("button", { text: this.splitMode ? " Listes enti\xE8res" : "\u{1F48A} Valeurs s\xE9par\xE9es", cls: "yaml-master-switch" });
     switchBtn.addEventListener("click", () => {
       this.splitMode = !this.splitMode;
       this.render();
@@ -173,14 +178,14 @@ var YamlManagerView = class extends import_obsidian.ItemView {
     refreshBtn.addEventListener("click", () => this.render());
     const keys = this.plugin.collectKeys();
     if (keys.length === 0) {
-      root.createDiv("yaml-manager-empty").setText("Aucune cl\xE9 YAML trouv\xE9e dans le coffre.");
+      root.createDiv("yaml-master-empty").setText("Aucune cl\xE9 YAML trouv\xE9e dans le coffre.");
       return;
     }
-    const filtersBox = stickyHeader.createDiv("yaml-manager-filters");
+    const filtersBox = stickyHeader.createDiv("yaml-master-filters");
     const makeSearchField = (placeholder) => {
-      const wrap = filtersBox.createDiv("yaml-manager-search-wrap");
-      const input = wrap.createEl("input", { type: "text", placeholder, cls: "yaml-manager-search" });
-      const clearBtn = wrap.createEl("button", { text: "\u2715", cls: "yaml-manager-search-clear" });
+      const wrap = filtersBox.createDiv("yaml-master-search-wrap");
+      const input = wrap.createEl("input", { type: "text", placeholder, cls: "yaml-master-search" });
+      const clearBtn = wrap.createEl("button", { text: "\u2715", cls: "yaml-master-search-clear" });
       clearBtn.title = "Effacer ce champ";
       const syncClearBtn = () => clearBtn.toggleClass("is-visible", input.value !== "");
       clearBtn.addEventListener("click", () => {
@@ -195,7 +200,7 @@ var YamlManagerView = class extends import_obsidian.ItemView {
     };
     const searchInput = makeSearchField("Filtrer les cl\xE9s\u2026");
     const valueInput = makeSearchField("Filtrer les valeurs\u2026");
-    const filterContainer = stickyHeader.createDiv("yaml-manager-color-filters");
+    const filterContainer = stickyHeader.createDiv("yaml-master-color-filters");
     const colors = ["rouge", "jaune", "vert", "bleu"];
     const activeFilters = this.plugin.getColorFilters();
     for (const color of colors) {
@@ -211,8 +216,8 @@ var YamlManagerView = class extends import_obsidian.ItemView {
         await this.render();
       });
     }
-    const livePanel = stickyHeader.createDiv("yaml-manager-live-results is-hidden");
-    const list = root.createDiv("yaml-manager-list");
+    const livePanel = stickyHeader.createDiv("yaml-master-live-results is-hidden");
+    const list = root.createDiv("yaml-master-list");
     const renderList = (filter) => {
       list.empty();
       const f = filter.trim().toLowerCase();
@@ -227,22 +232,22 @@ var YamlManagerView = class extends import_obsidian.ItemView {
         return true;
       });
       for (const info of filtered) {
-        const item = list.createDiv("yaml-manager-item");
-        const header = item.createDiv("yaml-manager-item-header");
+        const item = list.createDiv("yaml-master-item");
+        const header = item.createDiv("yaml-master-item-header");
         const isCollapsed = this.plugin.isKeyCollapsed(info.key);
         const chevron = header.createSpan({
           text: isCollapsed ? "\u25B6" : "\u25BC",
-          cls: "yaml-manager-chevron"
+          cls: "yaml-master-chevron"
         });
         chevron.addEventListener("click", async () => {
           await this.plugin.toggleKeyCollapse(info.key);
           await this.render();
         });
-        header.createSpan({ text: info.key, cls: "yaml-manager-key" });
-        const indicators = header.createDiv("yaml-manager-indicators");
+        header.createSpan({ text: info.key, cls: "yaml-master-key" });
+        const indicators = header.createDiv("yaml-master-indicators");
         const currentStatuses = this.plugin.getKeyStatuses(info.key);
         for (const color of colors) {
-          const checkbox = indicators.createEl("label", { cls: `yaml-manager-indicator yaml-manager-indicator-${color} ${currentStatuses.includes(color) ? "active" : ""}` });
+          const checkbox = indicators.createEl("label", { cls: `yaml-master-indicator yaml-master-indicator-${color} ${currentStatuses.includes(color) ? "active" : ""}` });
           checkbox.title = color.charAt(0).toUpperCase() + color.slice(1);
           const input = checkbox.createEl("input", { type: "checkbox", attr: { "data-color": color, "data-key": info.key } });
           input.checked = currentStatuses.includes(color);
@@ -252,8 +257,8 @@ var YamlManagerView = class extends import_obsidian.ItemView {
             await this.render();
           });
         }
-        header.createSpan({ text: `${info.files.length} fichier(s)`, cls: "yaml-manager-count" });
-        const deleteBtn = header.createEl("button", { text: "\u2715", cls: "yaml-manager-delete" });
+        header.createSpan({ text: `${info.files.length} fichier(s)`, cls: "yaml-master-count" });
+        const deleteBtn = header.createEl("button", { text: "\u2715", cls: "yaml-master-delete" });
         deleteBtn.title = `Supprimer la cl\xE9 "${info.key}" de tous les fichiers`;
         deleteBtn.addEventListener("click", async () => {
           if (confirm(`Supprimer la cl\xE9 "${info.key}" de ${info.files.length} fichier(s) ?`)) {
@@ -263,7 +268,7 @@ var YamlManagerView = class extends import_obsidian.ItemView {
           }
         });
         if (!isCollapsed) {
-          const valuesBox = item.createDiv("yaml-manager-values");
+          const valuesBox = item.createDiv("yaml-master-values");
           const entries = Array.from(info.values.entries());
           if (this.splitMode) {
             let splitValues = /* @__PURE__ */ new Map();
@@ -285,14 +290,14 @@ var YamlManagerView = class extends import_obsidian.ItemView {
             }
             const sortedSplitValues = Array.from(splitValues.entries()).sort((a, b) => a[0].localeCompare(b[0]));
             for (const [splitVal, data] of sortedSplitValues) {
-              const chip = valuesBox.createSpan({ text: `${splitVal} (${data.count})`, cls: "yaml-manager-value-chip yaml-manager-value-split" });
+              const chip = valuesBox.createSpan({ text: `${splitVal} (${data.count})`, cls: "yaml-master-value-chip yaml-master-value-split" });
               chip.title = `Clic gauche : voir les fichiers
 Clic droit : g\xE9rer cette valeur`;
               chip.addEventListener("click", (e) => {
                 e.stopPropagation();
                 const files = info.files.filter((f2) => {
                   const cache = this.app.metadataCache.getFileCache(f2);
-                  const fm = cache?.frontmatter;
+                  const fm = cache == null ? void 0 : cache.frontmatter;
                   if (!fm || fm[info.key] === void 0) return false;
                   return this.plugin.stringify(fm[info.key]).includes(splitVal);
                 });
@@ -307,7 +312,7 @@ Clic droit : g\xE9rer cette valeur`;
           } else {
             const sortedEntries = entries.sort((a, b) => a[0].localeCompare(b[0]));
             for (const [val, n] of sortedEntries) {
-              const chip = valuesBox.createSpan({ text: val === "(vide)" ? "\u2205 (vide)" : `${val} (${n})`, cls: `yaml-manager-value-chip ${val === "(vide)" ? "yaml-manager-value-empty" : ""}` });
+              const chip = valuesBox.createSpan({ text: val === "(vide)" ? "\u2205 (vide)" : `${val} (${n})`, cls: `yaml-master-value-chip ${val === "(vide)" ? "yaml-master-value-empty" : ""}` });
               chip.title = `Clic gauche : voir les fichiers
 Clic droit : g\xE9rer cette valeur`;
               chip.addEventListener("click", (e) => {
@@ -339,9 +344,9 @@ Clic droit : g\xE9rer cette valeur`;
             const statuses = this.plugin.getKeyStatuses(info.key);
             if (!colorFilters.some((c) => statuses.includes(c))) continue;
           }
-          const row = livePanel.createDiv("yaml-manager-live-row");
-          row.createSpan({ text: info.key, cls: "yaml-manager-live-key" });
-          row.createSpan({ text: `${info.files.length} fichier(s)`, cls: "yaml-manager-live-count" });
+          const row = livePanel.createDiv("yaml-master-live-row");
+          row.createSpan({ text: info.key, cls: "yaml-master-live-key" });
+          row.createSpan({ text: `${info.files.length} fichier(s)`, cls: "yaml-master-live-count" });
           row.addEventListener("click", () => {
             this.openOrShowFiles(info.key, "", info.files);
           });
@@ -352,9 +357,9 @@ Clic droit : g\xE9rer cette valeur`;
           const entries = Array.from(info.values.entries()).sort((a, b) => a[0].localeCompare(b[0]));
           for (const [val, n] of entries) {
             if (!val.toLowerCase().includes(vf)) continue;
-            const row = livePanel.createDiv("yaml-manager-live-row");
-            row.createSpan({ text: val === "(vide)" ? "\u2205 (vide)" : val, cls: "yaml-manager-live-value" });
-            row.createSpan({ text: `${info.key} (${n})`, cls: "yaml-manager-live-count" });
+            const row = livePanel.createDiv("yaml-master-live-row");
+            row.createSpan({ text: val === "(vide)" ? "\u2205 (vide)" : val, cls: "yaml-master-live-value" });
+            row.createSpan({ text: `${info.key} (${n})`, cls: "yaml-master-live-count" });
             row.addEventListener("click", () => {
               this.openOrShowFiles(info.key, val, info.filesByValue.get(val) || []);
             });
@@ -362,7 +367,7 @@ Clic droit : g\xE9rer cette valeur`;
         }
       }
       if (livePanel.childElementCount === 0) {
-        livePanel.createDiv({ text: "Aucun r\xE9sultat.", cls: "yaml-manager-live-empty" });
+        livePanel.createDiv({ text: "Aucun r\xE9sultat.", cls: "yaml-master-live-empty" });
       }
     };
     renderList("");
@@ -379,13 +384,13 @@ Clic droit : g\xE9rer cette valeur`;
   }
 };
 var AddKeyModal = class extends import_obsidian.Modal {
-  plugin;
-  onDone;
-  keyName = "";
-  defaultValue = "";
-  applyToAll = true;
   constructor(app, plugin, onDone) {
     super(app);
+    __publicField(this, "plugin");
+    __publicField(this, "onDone");
+    __publicField(this, "keyName", "");
+    __publicField(this, "defaultValue", "");
+    __publicField(this, "applyToAll", true);
     this.plugin = plugin;
     this.onDone = onDone;
   }
@@ -412,14 +417,14 @@ var AddKeyModal = class extends import_obsidian.Modal {
   }
 };
 var TransferValueModal = class extends import_obsidian.Modal {
-  plugin;
-  sourceKey;
-  value;
-  availableKeys;
-  onDone;
-  targetKey = "";
   constructor(app, plugin, sourceKey, value, availableKeys, onDone) {
     super(app);
+    __publicField(this, "plugin");
+    __publicField(this, "sourceKey");
+    __publicField(this, "value");
+    __publicField(this, "availableKeys");
+    __publicField(this, "onDone");
+    __publicField(this, "targetKey", "");
     this.plugin = plugin;
     this.sourceKey = sourceKey;
     this.value = value;
@@ -461,13 +466,13 @@ Valeur : "${this.value === "(vide)" ? "\u2205 (vide)" : this.value}"`, cls: "yam
   }
 };
 var EditValueModal = class extends import_obsidian.Modal {
-  plugin;
-  key;
-  oldValue;
-  onDone;
-  newValue = "";
   constructor(app, plugin, key, oldValue, onDone) {
     super(app);
+    __publicField(this, "plugin");
+    __publicField(this, "key");
+    __publicField(this, "oldValue");
+    __publicField(this, "onDone");
+    __publicField(this, "newValue", "");
     this.plugin = plugin;
     this.key = key;
     this.oldValue = oldValue;
@@ -490,31 +495,35 @@ var EditValueModal = class extends import_obsidian.Modal {
     this.contentEl.empty();
   }
 };
-var YamlManagerPlugin = class extends import_obsidian.Plugin {
-  data = { keyStatuses: {}, collapsedKeys: [], colorFilters: [] };
+var YamlMasterPlugin = class extends import_obsidian.Plugin {
+  constructor() {
+    super(...arguments);
+    __publicField(this, "data", { keyStatuses: {}, collapsedKeys: [], colorFilters: [] });
+  }
   async onload() {
     this.data = Object.assign({ keyStatuses: {}, collapsedKeys: [], colorFilters: [] }, await this.loadData());
-    this.registerView(VIEW_TYPE_YAML_MANAGER, (leaf) => new YamlManagerView(leaf, this));
-    this.addRibbonIcon("list", "Ouvrir le gestionnaire YAML", () => {
+    this.registerView(VIEW_TYPE_YAML_MASTER, (leaf) => new YamlMasterView(leaf, this));
+    (0, import_obsidian.addIcon)(YAML_MASTER_ICON, YAML_MASTER_ICON_SVG);
+    this.addRibbonIcon(YAML_MASTER_ICON, "Ouvrir YAML Master", () => {
       this.activateView();
     });
-    this.addCommand({ id: "open-yaml-manager", name: "Ouvrir le gestionnaire YAML", callback: () => this.activateView() });
+    this.addCommand({ id: "open-yaml-master", name: "Ouvrir YAML Master", callback: () => this.activateView() });
     this.app.workspace.onLayoutReady(() => this.activateView());
   }
   async activateView() {
     const { workspace } = this.app;
-    let leaf = workspace.getLeavesOfType(VIEW_TYPE_YAML_MANAGER)[0];
+    let leaf = workspace.getLeavesOfType(VIEW_TYPE_YAML_MASTER)[0];
     if (!leaf) {
       const rightLeaf = workspace.getRightLeaf(false);
       if (rightLeaf) {
-        await rightLeaf.setViewState({ type: VIEW_TYPE_YAML_MANAGER, active: true });
+        await rightLeaf.setViewState({ type: VIEW_TYPE_YAML_MASTER, active: true });
         leaf = rightLeaf;
       }
     }
     if (leaf) workspace.revealLeaf(leaf);
   }
   onunload() {
-    this.app.workspace.detachLeavesOfType(VIEW_TYPE_YAML_MANAGER);
+    this.app.workspace.detachLeavesOfType(VIEW_TYPE_YAML_MASTER);
   }
   getKeyStatuses(key) {
     return this.data.keyStatuses[key] || [];
@@ -531,7 +540,8 @@ var YamlManagerPlugin = class extends import_obsidian.Plugin {
     await this.saveData(this.data);
   }
   isKeyCollapsed(key) {
-    return this.data.collapsedKeys?.includes(key) || false;
+    var _a;
+    return ((_a = this.data.collapsedKeys) == null ? void 0 : _a.includes(key)) || false;
   }
   async toggleKeyCollapse(key) {
     if (!this.data.collapsedKeys) this.data.collapsedKeys = [];
@@ -555,11 +565,12 @@ var YamlManagerPlugin = class extends import_obsidian.Plugin {
     await this.saveData(this.data);
   }
   collectKeys() {
+    var _a;
     const map = /* @__PURE__ */ new Map();
     const files = this.app.vault.getMarkdownFiles();
     for (const file of files) {
       const cache = this.app.metadataCache.getFileCache(file);
-      const fm = cache?.frontmatter;
+      const fm = cache == null ? void 0 : cache.frontmatter;
       if (!fm) continue;
       for (const [k, v] of Object.entries(fm)) {
         if (k === "position") continue;
@@ -567,7 +578,7 @@ var YamlManagerPlugin = class extends import_obsidian.Plugin {
         const info = map.get(k);
         info.files.push(file);
         const strVal = this.stringify(v);
-        info.values.set(strVal, (info.values.get(strVal) ?? 0) + 1);
+        info.values.set(strVal, ((_a = info.values.get(strVal)) != null ? _a : 0) + 1);
         if (!info.filesByValue.has(strVal)) info.filesByValue.set(strVal, []);
         info.filesByValue.get(strVal).push(file);
       }
@@ -611,7 +622,7 @@ var YamlManagerPlugin = class extends import_obsidian.Plugin {
     for (const file of files) {
       try {
         const cache = this.app.metadataCache.getFileCache(file);
-        const fm = cache?.frontmatter;
+        const fm = cache == null ? void 0 : cache.frontmatter;
         if (!fm || fm[key] === void 0) continue;
         const content = await this.app.vault.read(file);
         const lines = content.split("\n");
@@ -637,7 +648,7 @@ var YamlManagerPlugin = class extends import_obsidian.Plugin {
     for (const file of files) {
       try {
         const cache = this.app.metadataCache.getFileCache(file);
-        const fm = cache?.frontmatter;
+        const fm = cache == null ? void 0 : cache.frontmatter;
         if (!fm || fm[key] === void 0) continue;
         const currentVal = this.stringify(fm[key]);
         if (currentVal !== value) continue;

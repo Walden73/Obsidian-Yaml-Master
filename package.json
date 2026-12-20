@@ -1,7 +1,7 @@
 {
-  "name": "obsidian-yaml-manager",
+  "name": "obsidian-yaml-master",
   "version": "1.0.0",
-  "description": "Gestionnaire YAML pour Obsidian",
+  "description": "YAML Master pour Obsidian",
   "scripts": {
     "build": "bash build.sh"
   },

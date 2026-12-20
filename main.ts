@@ -8,9 +8,14 @@ import {
   TFile,
   FrontMatterCache,
   Notice,
+  addIcon,
 } from "obsidian";
 
-const VIEW_TYPE_YAML_MANAGER = "yaml-manager-view";
+const YAML_MASTER_ICON = "yaml-master-icon";
+const YAML_MASTER_ICON_SVG =
+  '<path fill="currentColor" stroke="none" transform="scale(0.1953125)" d="M0 63.5h114.744L255.89 205.912L396.854 63.5H512l-383.215 385H14.58l184.334-185.014z"/>';
+
+const VIEW_TYPE_YAML_MASTER = "yaml-master-view";
 
 interface KeyInfo {
   key: string;
@@ -25,22 +30,22 @@ interface PluginData {
   colorFilters: string[];
 }
 
-class YamlManagerView extends ItemView {
-  plugin: YamlManagerPlugin;
+class YamlMasterView extends ItemView {
+  plugin: YamlMasterPlugin;
   private selectedKey: string | null = null;
   private selectedValue: string | null = null;
   private selectedFiles: TFile[] = [];
   private filesSection: HTMLElement | null = null;
   private splitMode = false;
 
-  constructor(leaf: WorkspaceLeaf, plugin: YamlManagerPlugin) {
+  constructor(leaf: WorkspaceLeaf, plugin: YamlMasterPlugin) {
     super(leaf);
     this.plugin = plugin;
   }
 
-  getViewType(): string { return VIEW_TYPE_YAML_MANAGER; }
-  getDisplayText(): string { return "Gestionnaire YAML"; }
-  getIcon(): string { return "list"; }
+  getViewType(): string { return VIEW_TYPE_YAML_MASTER; }
+  getDisplayText(): string { return "YAML Master"; }
+  getIcon(): string { return YAML_MASTER_ICON; }
 
   async onOpen(): Promise<void> {
     await this.render();
@@ -173,15 +178,15 @@ class YamlManagerView extends ItemView {
   async render(): Promise<void> {
     const root = this.containerEl.children[1] as HTMLElement;
     root.empty();
-    root.addClass("yaml-manager-root");
+    root.addClass("yaml-master-root");
 
-    const stickyHeader = root.createDiv("yaml-manager-sticky-header");
-    const actions = stickyHeader.createDiv("yaml-manager-actions");
+    const stickyHeader = root.createDiv("yaml-master-sticky-header");
+    const actions = stickyHeader.createDiv("yaml-master-actions");
     
     const addBtn = actions.createEl("button", { text: "+ Ajouter une clé", cls: "mod-cta" });
     addBtn.addEventListener("click", () => { new AddKeyModal(this.app, this.plugin, () => this.render()).open(); });
 
-    const switchBtn = actions.createEl("button", { text: this.splitMode ? " Listes entières" : "💊 Valeurs séparées", cls: "yaml-manager-switch" });
+    const switchBtn = actions.createEl("button", { text: this.splitMode ? " Listes entières" : "💊 Valeurs séparées", cls: "yaml-master-switch" });
     switchBtn.addEventListener("click", () => { this.splitMode = !this.splitMode; this.render(); });
 
     const refreshBtn = actions.createEl("button", { text: "↻ Rafraîchir" });
@@ -189,16 +194,16 @@ class YamlManagerView extends ItemView {
 
     const keys = this.plugin.collectKeys();
     if (keys.length === 0) {
-      root.createDiv("yaml-manager-empty").setText("Aucune clé YAML trouvée dans le coffre.");
+      root.createDiv("yaml-master-empty").setText("Aucune clé YAML trouvée dans le coffre.");
       return;
     }
 
-    const filtersBox = stickyHeader.createDiv("yaml-manager-filters");
+    const filtersBox = stickyHeader.createDiv("yaml-master-filters");
 
     const makeSearchField = (placeholder: string): HTMLInputElement => {
-      const wrap = filtersBox.createDiv("yaml-manager-search-wrap");
-      const input = wrap.createEl("input", { type: "text", placeholder, cls: "yaml-manager-search" });
-      const clearBtn = wrap.createEl("button", { text: "✕", cls: "yaml-manager-search-clear" });
+      const wrap = filtersBox.createDiv("yaml-master-search-wrap");
+      const input = wrap.createEl("input", { type: "text", placeholder, cls: "yaml-master-search" });
+      const clearBtn = wrap.createEl("button", { text: "✕", cls: "yaml-master-search-clear" });
       clearBtn.title = "Effacer ce champ";
 
       const syncClearBtn = () => clearBtn.toggleClass("is-visible", input.value !== "");
@@ -216,7 +221,7 @@ class YamlManagerView extends ItemView {
     const searchInput = makeSearchField("Filtrer les clés…");
     const valueInput = makeSearchField("Filtrer les valeurs…");
 
-    const filterContainer = stickyHeader.createDiv("yaml-manager-color-filters");
+    const filterContainer = stickyHeader.createDiv("yaml-master-color-filters");
     const colors = ["rouge", "jaune", "vert", "bleu"];
     const activeFilters = this.plugin.getColorFilters();
     
@@ -234,9 +239,9 @@ class YamlManagerView extends ItemView {
       });
     }
 
-    const livePanel = stickyHeader.createDiv("yaml-manager-live-results is-hidden");
+    const livePanel = stickyHeader.createDiv("yaml-master-live-results is-hidden");
 
-    const list = root.createDiv("yaml-manager-list");
+    const list = root.createDiv("yaml-master-list");
 
     const renderList = (filter: string) => {
       list.empty();
@@ -254,26 +259,26 @@ class YamlManagerView extends ItemView {
       });
 
       for (const info of filtered) {
-        const item = list.createDiv("yaml-manager-item");
-        const header = item.createDiv("yaml-manager-item-header");
+        const item = list.createDiv("yaml-master-item");
+        const header = item.createDiv("yaml-master-item-header");
 
         const isCollapsed = this.plugin.isKeyCollapsed(info.key);
         const chevron = header.createSpan({ 
           text: isCollapsed ? "▶" : "▼", 
-          cls: "yaml-manager-chevron" 
+          cls: "yaml-master-chevron" 
         });
         chevron.addEventListener("click", async () => {
           await this.plugin.toggleKeyCollapse(info.key);
           await this.render();
         });
 
-        header.createSpan({ text: info.key, cls: "yaml-manager-key" });
+        header.createSpan({ text: info.key, cls: "yaml-master-key" });
 
-        const indicators = header.createDiv("yaml-manager-indicators");
+        const indicators = header.createDiv("yaml-master-indicators");
         const currentStatuses = this.plugin.getKeyStatuses(info.key);
 
         for (const color of colors) {
-          const checkbox = indicators.createEl("label", { cls: `yaml-manager-indicator yaml-manager-indicator-${color} ${currentStatuses.includes(color) ? "active" : ""}` });
+          const checkbox = indicators.createEl("label", { cls: `yaml-master-indicator yaml-master-indicator-${color} ${currentStatuses.includes(color) ? "active" : ""}` });
           checkbox.title = color.charAt(0).toUpperCase() + color.slice(1);
           const input = checkbox.createEl("input", { type: "checkbox", attr: { "data-color": color, "data-key": info.key } });
           input.checked = currentStatuses.includes(color);
@@ -284,9 +289,9 @@ class YamlManagerView extends ItemView {
           });
         }
 
-        header.createSpan({ text: `${info.files.length} fichier(s)`, cls: "yaml-manager-count" });
+        header.createSpan({ text: `${info.files.length} fichier(s)`, cls: "yaml-master-count" });
 
-        const deleteBtn = header.createEl("button", { text: "✕", cls: "yaml-manager-delete" });
+        const deleteBtn = header.createEl("button", { text: "✕", cls: "yaml-master-delete" });
         deleteBtn.title = `Supprimer la clé "${info.key}" de tous les fichiers`;
         deleteBtn.addEventListener("click", async () => {
           if (confirm(`Supprimer la clé "${info.key}" de ${info.files.length} fichier(s) ?`)) {
@@ -297,7 +302,7 @@ class YamlManagerView extends ItemView {
         });
 
         if (!isCollapsed) {
-          const valuesBox = item.createDiv("yaml-manager-values");
+          const valuesBox = item.createDiv("yaml-master-values");
           const entries = Array.from(info.values.entries());
 
           if (this.splitMode) {
@@ -321,7 +326,7 @@ class YamlManagerView extends ItemView {
 
             const sortedSplitValues = Array.from(splitValues.entries()).sort((a, b) => a[0].localeCompare(b[0]));
             for (const [splitVal, data] of sortedSplitValues) {
-              const chip = valuesBox.createSpan({ text: `${splitVal} (${data.count})`, cls: "yaml-manager-value-chip yaml-manager-value-split" });
+              const chip = valuesBox.createSpan({ text: `${splitVal} (${data.count})`, cls: "yaml-master-value-chip yaml-master-value-split" });
               chip.title = `Clic gauche : voir les fichiers\nClic droit : gérer cette valeur`;
               chip.addEventListener("click", (e) => {
                 e.stopPropagation();
@@ -341,7 +346,7 @@ class YamlManagerView extends ItemView {
           } else {
             const sortedEntries = entries.sort((a, b) => a[0].localeCompare(b[0]));
             for (const [val, n] of sortedEntries) {
-              const chip = valuesBox.createSpan({ text: val === "(vide)" ? "∅ (vide)" : `${val} (${n})`, cls: `yaml-manager-value-chip ${val === "(vide)" ? "yaml-manager-value-empty" : ""}` });
+              const chip = valuesBox.createSpan({ text: val === "(vide)" ? "∅ (vide)" : `${val} (${n})`, cls: `yaml-master-value-chip ${val === "(vide)" ? "yaml-master-value-empty" : ""}` });
               chip.title = `Clic gauche : voir les fichiers\nClic droit : gérer cette valeur`;
               chip.addEventListener("click", (e) => {
                 e.stopPropagation();
@@ -374,9 +379,9 @@ class YamlManagerView extends ItemView {
             const statuses = this.plugin.getKeyStatuses(info.key);
             if (!colorFilters.some(c => statuses.includes(c))) continue;
           }
-          const row = livePanel.createDiv("yaml-manager-live-row");
-          row.createSpan({ text: info.key, cls: "yaml-manager-live-key" });
-          row.createSpan({ text: `${info.files.length} fichier(s)`, cls: "yaml-manager-live-count" });
+          const row = livePanel.createDiv("yaml-master-live-row");
+          row.createSpan({ text: info.key, cls: "yaml-master-live-key" });
+          row.createSpan({ text: `${info.files.length} fichier(s)`, cls: "yaml-master-live-count" });
           row.addEventListener("click", () => {
             this.openOrShowFiles(info.key, "", info.files);
           });
@@ -388,9 +393,9 @@ class YamlManagerView extends ItemView {
           const entries = Array.from(info.values.entries()).sort((a, b) => a[0].localeCompare(b[0]));
           for (const [val, n] of entries) {
             if (!val.toLowerCase().includes(vf)) continue;
-            const row = livePanel.createDiv("yaml-manager-live-row");
-            row.createSpan({ text: val === "(vide)" ? "∅ (vide)" : val, cls: "yaml-manager-live-value" });
-            row.createSpan({ text: `${info.key} (${n})`, cls: "yaml-manager-live-count" });
+            const row = livePanel.createDiv("yaml-master-live-row");
+            row.createSpan({ text: val === "(vide)" ? "∅ (vide)" : val, cls: "yaml-master-live-value" });
+            row.createSpan({ text: `${info.key} (${n})`, cls: "yaml-master-live-count" });
             row.addEventListener("click", () => {
               this.openOrShowFiles(info.key, val, info.filesByValue.get(val) || []);
             });
@@ -399,7 +404,7 @@ class YamlManagerView extends ItemView {
       }
 
       if (livePanel.childElementCount === 0) {
-        livePanel.createDiv({ text: "Aucun résultat.", cls: "yaml-manager-live-empty" });
+        livePanel.createDiv({ text: "Aucun résultat.", cls: "yaml-master-live-empty" });
       }
     };
 
@@ -420,8 +425,8 @@ class YamlManagerView extends ItemView {
 }
 
 class AddKeyModal extends Modal {
-  plugin: YamlManagerPlugin; onDone: () => void; keyName = ""; defaultValue = ""; applyToAll = true;
-  constructor(app: App, plugin: YamlManagerPlugin, onDone: () => void) { super(app); this.plugin = plugin; this.onDone = onDone; }
+  plugin: YamlMasterPlugin; onDone: () => void; keyName = ""; defaultValue = ""; applyToAll = true;
+  constructor(app: App, plugin: YamlMasterPlugin, onDone: () => void) { super(app); this.plugin = plugin; this.onDone = onDone; }
   onOpen(): void {
     const { contentEl } = this; contentEl.empty(); contentEl.createEl("h3", { text: "Ajouter une clé YAML" });
     new Setting(contentEl).setName("Nom de la clé").addText((t) => t.setPlaceholder("ex : tags").onChange((v) => (this.keyName = v)));
@@ -437,8 +442,8 @@ class AddKeyModal extends Modal {
 }
 
 class TransferValueModal extends Modal {
-  plugin: YamlManagerPlugin; sourceKey: string; value: string; availableKeys: string[]; onDone: () => void; targetKey = "";
-  constructor(app: App, plugin: YamlManagerPlugin, sourceKey: string, value: string, availableKeys: string[], onDone: () => void) {
+  plugin: YamlMasterPlugin; sourceKey: string; value: string; availableKeys: string[]; onDone: () => void; targetKey = "";
+  constructor(app: App, plugin: YamlMasterPlugin, sourceKey: string, value: string, availableKeys: string[], onDone: () => void) {
     super(app); this.plugin = plugin; this.sourceKey = sourceKey; this.value = value; this.availableKeys = availableKeys; this.onDone = onDone;
   }
   onOpen(): void {
@@ -463,8 +468,8 @@ class TransferValueModal extends Modal {
 }
 
 class EditValueModal extends Modal {
-  plugin: YamlManagerPlugin; key: string; oldValue: string; onDone: () => void; newValue = "";
-  constructor(app: App, plugin: YamlManagerPlugin, key: string, oldValue: string, onDone: () => void) {
+  plugin: YamlMasterPlugin; key: string; oldValue: string; onDone: () => void; newValue = "";
+  constructor(app: App, plugin: YamlMasterPlugin, key: string, oldValue: string, onDone: () => void) {
     super(app); this.plugin = plugin; this.key = key; this.oldValue = oldValue; this.onDone = onDone; this.newValue = oldValue === "(vide)" ? "" : oldValue;
   }
   onOpen(): void {
@@ -478,28 +483,29 @@ class EditValueModal extends Modal {
   onClose(): void { this.contentEl.empty(); }
 }
 
-export default class YamlManagerPlugin extends Plugin {
+export default class YamlMasterPlugin extends Plugin {
   private data: PluginData = { keyStatuses: {}, collapsedKeys: [], colorFilters: [] };
 
   async onload(): Promise<void> {
     this.data = Object.assign({ keyStatuses: {}, collapsedKeys: [], colorFilters: [] }, await this.loadData());
-    this.registerView(VIEW_TYPE_YAML_MANAGER, (leaf) => new YamlManagerView(leaf, this));
-    this.addRibbonIcon("list", "Ouvrir le gestionnaire YAML", () => { this.activateView(); });
-    this.addCommand({ id: "open-yaml-manager", name: "Ouvrir le gestionnaire YAML", callback: () => this.activateView() });
+    this.registerView(VIEW_TYPE_YAML_MASTER, (leaf) => new YamlMasterView(leaf, this));
+    addIcon(YAML_MASTER_ICON, YAML_MASTER_ICON_SVG);
+    this.addRibbonIcon(YAML_MASTER_ICON, "Ouvrir YAML Master", () => { this.activateView(); });
+    this.addCommand({ id: "open-yaml-master", name: "Ouvrir YAML Master", callback: () => this.activateView() });
     this.app.workspace.onLayoutReady(() => this.activateView());
   }
 
   async activateView(): Promise<void> {
     const { workspace } = this.app;
-    let leaf = workspace.getLeavesOfType(VIEW_TYPE_YAML_MANAGER)[0];
+    let leaf = workspace.getLeavesOfType(VIEW_TYPE_YAML_MASTER)[0];
     if (!leaf) {
       const rightLeaf = workspace.getRightLeaf(false);
-      if (rightLeaf) { await rightLeaf.setViewState({ type: VIEW_TYPE_YAML_MANAGER, active: true }); leaf = rightLeaf; }
+      if (rightLeaf) { await rightLeaf.setViewState({ type: VIEW_TYPE_YAML_MASTER, active: true }); leaf = rightLeaf; }
     }
     if (leaf) workspace.revealLeaf(leaf);
   }
 
-  onunload(): void { this.app.workspace.detachLeavesOfType(VIEW_TYPE_YAML_MANAGER); }
+  onunload(): void { this.app.workspace.detachLeavesOfType(VIEW_TYPE_YAML_MASTER); }
 
   getKeyStatuses(key: string): string[] { return this.data.keyStatuses[key] || []; }
 
