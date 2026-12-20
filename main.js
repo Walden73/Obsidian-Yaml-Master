@@ -562,20 +562,22 @@ class YamlMasterPlugin extends obsidian_1.Plugin {
         }
         return String(v);
     }
+    parseValue(raw) {
+        if (raw === "")
+            return "";
+        if (/^-?\d+$/.test(raw))
+            return parseInt(raw, 10);
+        if (/^(true|false)$/i.test(raw))
+            return raw.toLowerCase() === "true";
+        return raw;
+    }
     async addKey(key, defaultValue, applyToAll) {
         const files = applyToAll ? this.app.vault.getMarkdownFiles() : (this.app.workspace.getActiveFile() ? [this.app.workspace.getActiveFile()] : []);
         for (const file of files) {
             try {
                 await this.app.fileManager.processFrontMatter(file, (fm) => {
                     if (fm[key] === undefined) {
-                        if (defaultValue === "")
-                            fm[key] = "";
-                        else if (/^-?\d+$/.test(defaultValue))
-                            fm[key] = parseInt(defaultValue, 10);
-                        else if (/^(true|false)$/i.test(defaultValue))
-                            fm[key] = defaultValue.toLowerCase() === "true";
-                        else
-                            fm[key] = defaultValue;
+                        fm[key] = this.parseValue(defaultValue);
                     }
                 });
             }
@@ -639,14 +641,7 @@ class YamlMasterPlugin extends obsidian_1.Plugin {
             try {
                 await this.app.fileManager.processFrontMatter(file, (fm) => {
                     if (fm[key] !== undefined && this.stringify(fm[key]) === oldValue) {
-                        if (newValue === "")
-                            fm[key] = "";
-                        else if (/^-?\d+$/.test(newValue))
-                            fm[key] = parseInt(newValue, 10);
-                        else if (/^(true|false)$/i.test(newValue))
-                            fm[key] = newValue.toLowerCase() === "true";
-                        else
-                            fm[key] = newValue;
+                        fm[key] = this.parseValue(newValue);
                     }
                 });
             }
@@ -670,12 +665,8 @@ class YamlMasterPlugin extends obsidian_1.Plugin {
                                 fm[targetKey] = "";
                             else if (targetIsTags)
                                 fm[targetKey] = [finalValue];
-                            else if (/^-?\d+$/.test(finalValue))
-                                fm[targetKey] = parseInt(finalValue, 10);
-                            else if (/^(true|false)$/i.test(finalValue))
-                                fm[targetKey] = finalValue.toLowerCase() === "true";
                             else
-                                fm[targetKey] = finalValue;
+                                fm[targetKey] = this.parseValue(finalValue);
                         }
                         else {
                             if (Array.isArray(fm[targetKey])) {
@@ -692,14 +683,7 @@ class YamlMasterPlugin extends obsidian_1.Plugin {
                                 fm[targetKey] = newArray;
                             }
                             else {
-                                if (finalValue === "")
-                                    fm[targetKey] = "";
-                                else if (/^-?\d+$/.test(finalValue))
-                                    fm[targetKey] = parseInt(finalValue, 10);
-                                else if (/^(true|false)$/i.test(finalValue))
-                                    fm[targetKey] = finalValue.toLowerCase() === "true";
-                                else
-                                    fm[targetKey] = finalValue;
+                                fm[targetKey] = this.parseValue(finalValue);
                             }
                         }
                         delete fm[sourceKey];

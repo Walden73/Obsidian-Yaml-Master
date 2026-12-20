@@ -566,16 +566,20 @@ export default class YamlMasterPlugin extends Plugin {
     return String(v);
   }
 
+  parseValue(raw: string): string | number | boolean {
+    if (raw === "") return "";
+    if (/^-?\d+$/.test(raw)) return parseInt(raw, 10);
+    if (/^(true|false)$/i.test(raw)) return raw.toLowerCase() === "true";
+    return raw;
+  }
+
   async addKey(key: string, defaultValue: string, applyToAll: boolean): Promise<void> {
     const files = applyToAll ? this.app.vault.getMarkdownFiles() : (this.app.workspace.getActiveFile() ? [this.app.workspace.getActiveFile()!] : []);
     for (const file of files) {
       try {
         await this.app.fileManager.processFrontMatter(file, (fm) => {
           if (fm[key] === undefined) {
-            if (defaultValue === "") fm[key] = "";
-            else if (/^-?\d+$/.test(defaultValue)) fm[key] = parseInt(defaultValue, 10);
-            else if (/^(true|false)$/i.test(defaultValue)) fm[key] = defaultValue.toLowerCase() === "true";
-            else fm[key] = defaultValue;
+            fm[key] = this.parseValue(defaultValue);
           }
         });
       } catch (e) { console.warn(`Erreur sur ${file.path}:`, e); }
@@ -630,10 +634,7 @@ export default class YamlMasterPlugin extends Plugin {
       try {
         await this.app.fileManager.processFrontMatter(file, (fm) => {
           if (fm[key] !== undefined && this.stringify(fm[key]) === oldValue) {
-            if (newValue === "") fm[key] = "";
-            else if (/^-?\d+$/.test(newValue)) fm[key] = parseInt(newValue, 10);
-            else if (/^(true|false)$/i.test(newValue)) fm[key] = newValue.toLowerCase() === "true";
-            else fm[key] = newValue;
+            fm[key] = this.parseValue(newValue);
           }
         });
       } catch (e) { console.warn(`Erreur sur ${file.path}:`, e); }
@@ -653,9 +654,7 @@ export default class YamlMasterPlugin extends Plugin {
             if (fm[targetKey] === undefined) {
               if (finalValue === "" || finalValue === "(vide)") fm[targetKey] = "";
               else if (targetIsTags) fm[targetKey] = [finalValue];
-              else if (/^-?\d+$/.test(finalValue)) fm[targetKey] = parseInt(finalValue, 10);
-              else if (/^(true|false)$/i.test(finalValue)) fm[targetKey] = finalValue.toLowerCase() === "true";
-              else fm[targetKey] = finalValue;
+              else fm[targetKey] = this.parseValue(finalValue);
             } else {
               if (Array.isArray(fm[targetKey])) {
                 if (!fm[targetKey].includes(finalValue) && finalValue !== "" && finalValue !== "(vide)") fm[targetKey].push(finalValue);
@@ -666,10 +665,7 @@ export default class YamlMasterPlugin extends Plugin {
                 if (!newArray.includes(finalValue) && finalValue !== "" && finalValue !== "(vide)") newArray.push(finalValue);
                 fm[targetKey] = newArray;
               } else {
-                if (finalValue === "") fm[targetKey] = "";
-                else if (/^-?\d+$/.test(finalValue)) fm[targetKey] = parseInt(finalValue, 10);
-                else if (/^(true|false)$/i.test(finalValue)) fm[targetKey] = finalValue.toLowerCase() === "true";
-                else fm[targetKey] = finalValue;
+                fm[targetKey] = this.parseValue(finalValue);
               }
             }
             delete fm[sourceKey];
