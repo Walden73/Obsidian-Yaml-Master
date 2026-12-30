@@ -1,6 +1,10 @@
+<img src="https://raw.githubusercontent.com/Walden73/Obsidian-Yaml-Master/HEAD/.github/readme/icon.png" width="112" alt="YAML Master">
+
 # YAML Master (Obsidian Plugin)
 
 Un plugin **gratuit et open source** pour [Obsidian](https://obsidian.md) permettant de visualiser, filtrer, ajouter, modifier, transférer et supprimer les propriétés (en-têtes YAML / *frontmatter*) de toutes les notes de votre coffre depuis un panneau latéral dédié.
+
+![YAML Master – démo](https://raw.githubusercontent.com/Walden73/Obsidian-Yaml-Master/HEAD/.github/readme/demo.gif)
 
 ## Fonctionnalités
 
